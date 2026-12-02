@@ -4,209 +4,428 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Projects — Henry Kaufman</title>
+  <meta name="description" content="Open-source projects and experiments by Henry Kaufman, pulled live from GitHub.">
+  <meta property="og:title" content="Projects — Henry Kaufman">
+  <meta property="og:description" content="Open-source projects and experiments, pulled live from GitHub.">
+  <meta property="og:url" content="https://projects.kaufman.io">
+  <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0a09" media="(prefers-color-scheme: dark)">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/OpenRunde-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/OpenRunde-Medium.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // Set the theme before paint so there's no flash. Matches kaufman.io:
+    // no stored value = follow the system.
+    (function () {
+      var t = localStorage.getItem('theme');
+      var dark = t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches);
+      if (dark) document.documentElement.classList.add('dark');
+    })();
+  </script>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
+    @font-face {
+      font-family: 'Open Runde';
+      src: url('/fonts/OpenRunde-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
     }
-    
+    @font-face {
+      font-family: 'Open Runde';
+      src: url('/fonts/OpenRunde-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    /* Palette: Tailwind stone + kaufman.io's forest accent. */
+    :root {
+      --bg: #fafaf9;          /* stone-50 */
+      --text: #1c1917;        /* stone-900 */
+      --body: #44403c;        /* stone-700 */
+      --muted: #78716c;       /* stone-500 */
+      --faint: #a8a29e;       /* stone-400 */
+      --line: #e7e5e4;        /* stone-200 */
+      --skeleton: #f5f5f4;    /* stone-100 */
+      --accent: #266b3a;      /* forest-600 */
+      color-scheme: light;
+    }
+    .dark {
+      --bg: #0c0a09;          /* stone-950 */
+      --text: #f5f5f4;        /* stone-100 */
+      --body: #d6d3d1;        /* stone-300 */
+      --muted: #a8a29e;       /* stone-400 */
+      --faint: #57534e;       /* stone-600 */
+      --line: #292524;        /* stone-800 */
+      --skeleton: #1c1917;    /* stone-900 */
+      --accent: #3d8856;      /* forest-500 */
+      color-scheme: dark;
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html {
+      background: var(--bg);
+      -webkit-text-size-adjust: 100%;
+    }
+    html.theme-transitioning, html.theme-transitioning * {
+      transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease !important;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+      font-family: 'Open Runde', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background: #fafafa;
-      color: #18181b;
+      color: var(--body);
+      font-size: 15px;
       line-height: 1.6;
-      padding: 4rem 2rem;
-      max-width: 720px;
+      max-width: 42rem;
       margin: 0 auto;
+      padding: 3rem 1.5rem 6rem;
     }
-    
+    @media (min-width: 768px) { body { padding-top: 5rem; } }
+
+    ::selection { background: rgb(61 136 86 / 0.18); }
+
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    /* Header */
     header {
-      margin-bottom: 3rem;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 3.5rem;
     }
-    
+    @media (min-width: 768px) { header { margin-bottom: 4rem; } }
+
     h1 {
       font-size: 1.5rem;
-      font-weight: 600;
+      line-height: 1.25;
+      font-weight: 500;
       letter-spacing: -0.025em;
+      color: var(--text);
     }
-    
-    h1 a {
-      color: inherit;
-      text-decoration: none;
-    }
-    
-    h1 a:hover {
-      color: #3b82f6;
-    }
-    
+    h1 a { transition: color 150ms; }
+    h1 a:hover { color: var(--accent); }
+
     .subtitle {
-      color: #71717a;
+      font-size: 0.875rem;
+      color: var(--muted);
       margin-top: 0.25rem;
     }
-    
-    .projects {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      background: #e4e4e7;
-      border-radius: 12px;
-      overflow: hidden;
+
+    .theme-toggle {
+      appearance: none;
+      background: none;
+      border: 0;
+      color: var(--muted);
+      cursor: pointer;
+      width: 2rem;
+      height: 2rem;
+      margin: -0.25rem -0.5rem 0 0;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      transition: color 150ms;
     }
-    
-    .project {
-      background: white;
-      padding: 1.25rem 1.5rem;
-      display: block;
-      text-decoration: none;
-      color: inherit;
-      transition: background 0.15s;
+    .theme-toggle:hover { color: var(--accent); }
+    .theme-toggle svg { width: 16px; height: 16px; }
+    .theme-toggle [data-icon] { display: none; }
+    .theme-toggle[data-mode="system"] [data-icon="system"],
+    .theme-toggle[data-mode="light"] [data-icon="light"],
+    .theme-toggle[data-mode="dark"] [data-icon="dark"] { display: block; }
+
+    /* Lead */
+    .lead {
+      font-size: 22px;
+      line-height: 1.3;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 1rem;
+      max-width: 34rem;
     }
-    
-    .project:hover {
-      background: #f4f4f5;
+    .intro {
+      color: var(--body);
+      line-height: 1.65;
+      margin-bottom: 5rem;
+      max-width: 34rem;
     }
-    
-    .project-header {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      margin-bottom: 0.25rem;
-    }
-    
-    .project-name {
-      font-weight: 600;
-      color: #18181b;
-    }
-    
-    .project-language {
-      font-size: 0.75rem;
-      padding: 0.125rem 0.5rem;
-      background: #f4f4f5;
-      border-radius: 9999px;
-      color: #52525b;
-    }
-    
-    .project-description {
-      color: #71717a;
-      font-size: 0.875rem;
-      margin-bottom: 0.5rem;
-    }
-    
-    .project-meta {
-      font-size: 0.75rem;
-      color: #a1a1aa;
-    }
-    
-    .loading, .error {
-      text-align: center;
-      padding: 3rem;
-      color: #71717a;
-    }
-    
-    footer {
-      margin-top: 3rem;
-      text-align: center;
-    }
-    
-    footer a {
-      color: #3b82f6;
-      text-decoration: none;
-      font-weight: 500;
-    }
-    
-    footer a:hover {
+    @media (min-width: 768px) { .intro { margin-bottom: 6rem; } }
+    .intro a {
+      color: var(--accent);
       text-decoration: underline;
+      text-decoration-color: transparent;
+      text-underline-offset: 3px;
+      transition: text-decoration-color 150ms;
     }
-    
-    @media (max-width: 640px) {
-      body {
-        padding: 2rem 1rem;
-      }
+    .intro a:hover { text-decoration-color: currentColor; }
+
+    /* Indexed list: year in the gutter, project on the right. */
+    .list { list-style: none; }
+
+    .item {
+      display: grid;
+      grid-template-columns: 3rem 1fr;
+      column-gap: 1.5rem;
+    }
+    @media (min-width: 640px) { .item { grid-template-columns: 4rem 1fr; } }
+    .item + .item { margin-top: 2.25rem; }
+    .item.new-year { margin-top: 3.5rem; }
+    .item:first-child { margin-top: 0; }
+
+    .year {
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--faint);
+      padding-top: 0.0625rem;
+    }
+
+    .name {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 500;
+      color: var(--text);
+      transition: color 150ms;
+      overflow-wrap: anywhere;
+    }
+    .name .arrow {
+      width: 14px;
+      height: 14px;
+      flex: none;
+      opacity: 0;
+      transform: translate(-3px, 3px);
+      transition: opacity 150ms, transform 150ms;
+    }
+    .name:hover, .name:focus-visible { color: var(--accent); }
+    .name:hover .arrow, .name:focus-visible .arrow { opacity: 1; transform: none; }
+
+    .desc {
+      margin-top: 0.25rem;
+      line-height: 1.6;
+      color: var(--body);
+    }
+
+    .meta {
+      margin-top: 0.375rem;
+      font-size: 0.8125rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: 0.875rem;
+      row-gap: 0.125rem;
+    }
+    .meta a { transition: color 150ms; }
+    .meta a:hover { color: var(--accent); }
+
+    /* Loading skeleton */
+    .skeleton .bar {
+      height: 0.75rem;
+      border-radius: 4px;
+      background: var(--skeleton);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    .skeleton .bar + .bar { margin-top: 0.625rem; }
+    @keyframes pulse { 50% { opacity: 0.5; } }
+
+    .status { color: var(--muted); }
+    .status a { color: var(--accent); }
+
+    /* Footer */
+    footer {
+      margin-top: 6rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+    footer nav { display: flex; gap: 1.25rem; }
+    footer a { transition: color 150ms; }
+    footer a:hover { color: var(--accent); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
   <header>
-    <h1><a href="https://kaufman.io">Henry Kaufman</a></h1>
-    <p class="subtitle">Public projects on GitHub</p>
+    <div>
+      <h1><a href="https://kaufman.io">Henry Kaufman</a></h1>
+      <p class="subtitle">Projects</p>
+    </div>
+    <button class="theme-toggle" type="button" data-mode="system" aria-label="Theme: system">
+      <svg data-icon="system" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      <svg data-icon="light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg data-icon="dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
   </header>
-  
-  <div id="projects" class="projects">
-    <div class="loading">Loading projects...</div>
-  </div>
-  
+
+  <main>
+    <p class="lead">Things I’ve built in the open.</p>
+    <p class="intro">
+      Tools, apps, and experiments, most recently touched first. The list pulls live from
+      <a href="https://github.com/kaufmanhenry" target="_blank" rel="noopener noreferrer">GitHub</a>,
+      so it’s always current.
+    </p>
+
+    <ol id="projects" class="list" aria-busy="true">
+      <li class="item skeleton" aria-hidden="true"><span></span><div><div class="bar" style="width:30%"></div><div class="bar" style="width:85%"></div><div class="bar" style="width:20%"></div></div></li>
+      <li class="item skeleton" aria-hidden="true"><span></span><div><div class="bar" style="width:40%"></div><div class="bar" style="width:70%"></div><div class="bar" style="width:24%"></div></div></li>
+      <li class="item skeleton" aria-hidden="true"><span></span><div><div class="bar" style="width:25%"></div><div class="bar" style="width:78%"></div><div class="bar" style="width:18%"></div></div></li>
+    </ol>
+  </main>
+
   <footer>
-    <a href="https://github.com/kaufmanhenry">View on GitHub →</a>
+    <span>Henry Kaufman</span>
+    <nav>
+      <a href="https://kaufman.io">kaufman.io</a>
+      <a href="https://github.com/kaufmanhenry" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
   </footer>
 
   <script>
-    const GITHUB_USERNAME = 'kaufmanhenry';
-    
-    async function fetchProjects() {
-      const container = document.getElementById('projects');
-      
+    const USER = 'kaufmanhenry';
+    const CACHE_KEY = 'repos:v1';
+    const CACHE_MS = 10 * 60 * 1000; // stay well under GitHub's 60 req/hr unauthenticated limit
+
+    // Homepages on domains that no longer resolve — don't link to them.
+    const DEAD_HOSTS = ['henrykaufman.me', 'now.sh'];
+
+    const ARROW = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>';
+
+    const list = document.getElementById('projects');
+
+    async function loadRepos() {
       try {
-        const response = await fetch(
-          `https://api.github.com/users/${GITHUB_USERNAME}/repos?per_page=100&sort=updated`
-        );
-        
-        if (!response.ok) throw new Error('Failed to fetch');
-        
-        const repos = await response.json();
-        
-        // Filter: public, non-archived, non-fork
-        const filtered = repos.filter(repo => 
-          !repo.archived && 
-          !repo.fork && 
-          !repo.private
-        );
-        
-        if (filtered.length === 0) {
-          container.innerHTML = '<div class="loading">No projects found</div>';
-          return;
-        }
-        
-        container.innerHTML = filtered.map(repo => `
-          <a href="${repo.html_url}" class="project" target="_blank" rel="noopener">
-            <div class="project-header">
-              <span class="project-name">${repo.name}</span>
-              ${repo.language ? `<span class="project-language">${repo.language}</span>` : ''}
-            </div>
-            ${repo.description ? `<p class="project-description">${escapeHtml(repo.description)}</p>` : ''}
-            <p class="project-meta">Updated ${formatDate(repo.updated_at)}</p>
-          </a>
-        `).join('');
-        
-      } catch (err) {
-        container.innerHTML = '<div class="error">Failed to load projects</div>';
-        console.error(err);
-      }
+        const cached = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
+        if (cached && Date.now() - cached.at < CACHE_MS) return cached.repos;
+      } catch {}
+
+      const res = await fetch(`https://api.github.com/users/${USER}/repos?per_page=100&sort=pushed`);
+      if (!res.ok) throw new Error(`GitHub responded ${res.status}`);
+      const repos = (await res.json())
+        // Skip archived, forks, and the profile README repo.
+        .filter(r => !r.archived && !r.fork && !r.private && r.name.toLowerCase() !== USER.toLowerCase())
+        .map(r => ({
+          name: r.name,
+          url: r.html_url,
+          description: r.description,
+          language: r.language,
+          stars: r.stargazers_count,
+          homepage: r.homepage,
+          pushed: r.pushed_at,
+        }))
+        .sort((a, b) => new Date(b.pushed) - new Date(a.pushed));
+
+      try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), repos })); } catch {}
+      return repos;
     }
-    
-    function formatDate(dateStr) {
-      const date = new Date(dateStr);
-      const now = new Date();
-      const diffDays = Math.floor((now - date) / (1000 * 60 * 60 * 24));
-      
-      if (diffDays === 0) return 'today';
-      if (diffDays === 1) return 'yesterday';
-      if (diffDays < 7) return `${diffDays} days ago`;
-      if (diffDays < 30) return `${Math.floor(diffDays / 7)} weeks ago`;
-      if (diffDays < 365) return `${Math.floor(diffDays / 30)} months ago`;
-      return `${Math.floor(diffDays / 365)} years ago`;
+
+    // Drop the leading emoji / :shortcode: many older descriptions start with.
+    function cleanDescription(str) {
+      if (!str) return '';
+      return str
+        .replace(/^(\s*(:[a-z0-9_+-]+:|[\p{Extended_Pictographic}\u{FE0F}\u{200D}]+))+\s*/u, '')
+        .trim();
     }
-    
+
+    function liveUrl(homepage) {
+      if (!homepage) return null;
+      try {
+        const url = new URL(homepage);
+        if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+        if (DEAD_HOSTS.some(h => url.hostname === h || url.hostname.endsWith('.' + h))) return null;
+        if (url.hostname === 'github.com' || url.hostname === 'projects.kaufman.io') return null;
+        return url;
+      } catch { return null; }
+    }
+
     function escapeHtml(str) {
       const div = document.createElement('div');
       div.textContent = str;
-      return div.innerHTML;
+      return div.innerHTML.replace(/"/g, '&quot;');
     }
-    
-    fetchProjects();
+
+    function render(repos) {
+      let lastYear = null;
+      list.innerHTML = repos.map(repo => {
+        const year = new Date(repo.pushed).getFullYear();
+        const firstOfYear = year !== lastYear;
+        lastYear = year;
+
+        const desc = cleanDescription(repo.description);
+        const live = liveUrl(repo.homepage);
+        const meta = [
+          repo.language && `<span>${escapeHtml(repo.language)}</span>`,
+          repo.stars > 0 && `<span aria-label="${repo.stars} stars">★ ${repo.stars}</span>`,
+          live && `<a href="${escapeHtml(live.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(live.host.replace(/^www\./, ''))} ↗</a>`,
+        ].filter(Boolean).join('');
+
+        return `
+          <li class="item${firstOfYear ? ' new-year' : ''}">
+            <span class="year">${firstOfYear ? year : ''}</span>
+            <div>
+              <a class="name" href="${escapeHtml(repo.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(repo.name)}${ARROW}</a>
+              ${desc ? `<p class="desc">${escapeHtml(desc)}</p>` : ''}
+              ${meta ? `<div class="meta">${meta}</div>` : ''}
+            </div>
+          </li>`;
+      }).join('');
+      list.setAttribute('aria-busy', 'false');
+    }
+
+    loadRepos()
+      .then(repos => {
+        if (!repos.length) {
+          list.innerHTML = '<li class="status">Nothing public yet.</li>';
+          list.setAttribute('aria-busy', 'false');
+          return;
+        }
+        render(repos);
+      })
+      .catch(err => {
+        console.error(err);
+        list.innerHTML = `<li class="status">Couldn’t reach GitHub just now. <a href="https://github.com/${USER}?tab=repositories">See the repos there instead →</a></li>`;
+        list.setAttribute('aria-busy', 'false');
+      });
+
+    // Theme toggle: system → light → dark → system (same cycle as kaufman.io).
+    (function () {
+      const btn = document.querySelector('.theme-toggle');
+      const media = matchMedia('(prefers-color-scheme: dark)');
+      const order = ['system', 'light', 'dark'];
+      let mode = localStorage.getItem('theme') || 'system';
+
+      function apply(animate) {
+        const dark = mode === 'dark' || (mode === 'system' && media.matches);
+        const root = document.documentElement;
+        if (animate) {
+          root.classList.add('theme-transitioning');
+          setTimeout(() => root.classList.remove('theme-transitioning'), 220);
+        }
+        root.classList.toggle('dark', dark);
+        btn.dataset.mode = mode;
+        btn.setAttribute('aria-label', `Theme: ${mode}`);
+      }
+
+      btn.addEventListener('click', () => {
+        mode = order[(order.indexOf(mode) + 1) % order.length];
+        if (mode === 'system') localStorage.removeItem('theme');
+        else localStorage.setItem('theme', mode);
+        apply(true);
+      });
+      media.addEventListener('change', () => { if (mode === 'system') apply(true); });
+      apply(false);
+    })();
   </script>
 </body>
 </html>
