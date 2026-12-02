@@ -9,22 +9,6 @@ Simple static page that displays my public GitHub projects.
 - Caches the API response in sessionStorage for 10 minutes
 - No build step — just HTML/CSS/JS
 
-## Deploy
-
-The Cloudflare Pages project (`projects`) is **not** connected to Git — pushing
-to `main` does not deploy. Deploy manually with Wrangler, uploading only the
-site files:
-
-```bash
-DIST=$(mktemp -d) && cp -R index.html favicon.svg fonts "$DIST"/ && \
-  npx wrangler pages deploy "$DIST" --project-name projects --branch main \
-    --commit-hash "$(git rev-parse HEAD)"
-```
-
-If your Wrangler login can see more than one Cloudflare account, set
-`CLOUDFLARE_ACCOUNT_ID` in your shell first (`npx wrangler whoami` lists them).
-Add any new site files to the `cp` list.
-
 ## Local Preview
 
 ```bash
