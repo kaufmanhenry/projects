@@ -344,7 +344,7 @@
         const url = new URL(homepage);
         if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
         if (DEAD_HOSTS.some(h => url.hostname === h || url.hostname.endsWith('.' + h))) return null;
-        if (url.hostname === 'github.com' || url.hostname === 'projects.kaufman.io') return null;
+        if (url.hostname === 'github.com') return null;
         return url;
       } catch { return null; }
     }
